@@ -1,35 +1,45 @@
 'use client'
 
 import * as React from 'react'
-import { motion } from 'framer-motion'
+import { motion, HTMLMotionProps } from 'framer-motion'
 import { cn } from '@/lib/utils'
 
-export const Card = React.forwardRef<
-  HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement> & { hoverEffect?: boolean }
->(({ className, hoverEffect = false, children, ...props }, ref) => {
-  const Component = hoverEffect ? motion.div : 'div'
-  const hoverProps = hoverEffect
-    ? {
-        whileHover: { y: -4, transition: { duration: 0.2 } },
-      }
-    : {}
+export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
+  hoverEffect?: boolean
+}
 
-  return (
-    <Component
-      ref={ref}
-      className={cn(
-        'rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-6 text-[var(--color-card-foreground)] shadow-sm transition-shadow duration-200',
-        hoverEffect && 'hover:shadow-md hover:border-[var(--color-accent)]/50',
-        className
-      )}
-      {...hoverProps}
-      {...props}
-    >
-      {children}
-    </Component>
-  )
-})
+export const Card = React.forwardRef<HTMLDivElement, CardProps>(
+  ({ className, hoverEffect = false, children, ...props }, ref) => {
+    if (hoverEffect) {
+      return (
+        <motion.div
+          ref={ref}
+          whileHover={{ y: -4, transition: { duration: 0.2 } }}
+          className={cn(
+            'rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-6 text-[var(--color-card-foreground)] shadow-sm transition-shadow duration-200 hover:shadow-md hover:border-[var(--color-accent)]/50',
+            className
+          )}
+          {...(props as HTMLMotionProps<'div'>)}
+        >
+          {children}
+        </motion.div>
+      )
+    }
+
+    return (
+      <div
+        ref={ref}
+        className={cn(
+          'rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-6 text-[var(--color-card-foreground)] shadow-sm transition-shadow duration-200',
+          className
+        )}
+        {...props}
+      >
+        {children}
+      </div>
+    )
+  }
+)
 Card.displayName = 'Card'
 
 export const CardHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
