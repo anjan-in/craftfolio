@@ -41,7 +41,7 @@ export const Navbar: React.FC = () => {
           <div className="p-1.5 rounded-lg bg-[var(--color-accent)]/10 text-[var(--color-accent)]">
             <Code2 className="h-5 w-5" />
           </div>
-          <span>AS<span className="text-[var(--color-accent)]">.dev</span></span>
+          <span>ANJAN<span className="text-[var(--color-accent)]">.sen</span></span>
         </a>
 
         {/* Desktop Nav */}
