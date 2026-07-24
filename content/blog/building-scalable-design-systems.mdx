@@ -1,0 +1,31 @@
+---
+title: 'Building Scalable Design Systems with React & TypeScript'
+description: 'A comprehensive guide on creating unified design token systems, polymorphic components, and strict theme primitives for enterprise SaaS applications.'
+date: '2026-06-15'
+tags: ['React', 'TypeScript', 'Design Systems', 'Tailwind CSS']
+author: 'Alex Rivera'
+featured: true
+---
+
+Design systems bridge the gap between design vision and front-end engineering implementation. In large product suites, a robust design token foundation ensures consistency, accessibility, and high developer velocity.
+
+## Why Design Tokens Matter
+
+Design tokens represent the visual values of a design system—colors, typography, spacing, border radii—as platform-agnostic data variables.
+
+Here is an example of establishing CSS variables mapped directly to Tailwind tokens:
+
+```typescript
+export const tokens = {
+  colors: {
+    primary: 'var(--color-primary)',
+    accent: 'var(--color-accent)',
+    background: 'var(--color-background)',
+  },
+  spacing: {
+    sm: '0.5rem',
+    md: '1rem',
+    lg: '1.5rem',
+  },
+}
+```
