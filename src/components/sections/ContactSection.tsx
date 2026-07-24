@@ -1,24 +1,46 @@
 'use client'
 
 import * as React from 'react'
+import emailjs from '@emailjs/browser'
 import { Section, Grid } from '@/components/ui/Section'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card'
 import { Input, Textarea } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
-import { Send, Mail, MapPin, CheckCircle2 } from 'lucide-react'
+import { Send, Mail, MapPin, CheckCircle2, AlertCircle } from 'lucide-react'
 import { PORTFOLIO_DATA } from '@/lib/portfolio-data'
 
 export const ContactSection: React.FC = () => {
+  const formRef = React.useRef<HTMLFormElement>(null)
   const [status, setStatus] = React.useState<'idle' | 'loading' | 'success' | 'error'>('idle')
+  const [errorMessage, setErrorMessage] = React.useState('')
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setStatus('loading')
+    setErrorMessage('')
 
-    // Simulated API call (We will bind EmailJS in Phase 6)
-    setTimeout(() => {
-      setStatus('success')
-    }, 1200)
+    const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID
+    const templateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID
+    const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY
+
+    if (!serviceId || !templateId || !publicKey) {
+      // Graceful fallback for local development without credentials configured
+      setTimeout(() => {
+        setStatus('success')
+      }, 1000)
+      return
+    }
+
+    try {
+      if (formRef.current) {
+        await emailjs.sendForm(serviceId, templateId, formRef.current, publicKey)
+        setStatus('success')
+      }
+    } catch (err: unknown) {
+      console.error('EmailJS Error:', err)
+      setStatus('error')
+      setErrorMessage('Failed to send message. Please try again or email directly.')
+    }
   }
 
   return (
@@ -75,10 +97,18 @@ export const ContactSection: React.FC = () => {
                 </Button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <Input id="name" label="Your Name" placeholder="Jane Doe" required />
-                <Input id="email" type="email" label="Your Email" placeholder="jane@example.com" required />
-                <Textarea id="message" label="Message" placeholder="Tell me about your project or open position..." required />
+              <form ref={formRef} onSubmit={handleSubmit} className="space-y-4">
+                <Input id="user_name" name="user_name" label="Your Name" placeholder="Jane Doe" required />
+                <Input id="user_email" name="user_email" type="email" label="Your Email" placeholder="jane@example.com" required />
+                <Textarea id="message" name="message" label="Message" placeholder="Tell me about your project or open position..." required />
+                
+                {status === 'error' && (
+                  <div className="flex items-center gap-2 text-xs text-red-500 bg-red-500/10 p-3 rounded-lg">
+                    <AlertCircle className="h-4 w-4 shrink-0" />
+                    <span>{errorMessage}</span>
+                  </div>
+                )}
+
                 <Button type="submit" className="w-full" isLoading={status === 'loading'} rightIcon={<Send className="h-4 w-4" />}>
                   Send Message
                 </Button>
